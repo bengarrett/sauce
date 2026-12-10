@@ -36,12 +36,15 @@ func TestFlags_parse(t *testing.T) {
 		wantString string
 	}{
 		{"zero", 0, blink, noPref, noPref, ""},
-		{"one", 1, blink, noPref, stretch, "blink mode, stretch pixels"},
-		{"two", 2, blink, noPref, square, "blink mode, square pixels"},
-		{"three", 3, blink, noPref, invalid, "blink mode, invalid value"},
-		{"four", 4, blink, px8, noPref, "blink mode, select 8 pixel font"},
-		{"five", 5, blink, px8, stretch, "blink mode, select 8 pixel font, stretch pixels"},
-		{"no blink", 99, noBlink, px9, noPref, "non-blink mode, select 9 pixel font"},
+		{"one", 1, noBlink, noPref, noPref, "non-blink mode"},
+		{"two", 2, blink, px8, noPref, "blink mode, select 8 pixel font"},
+		{"three", 3, noBlink, px8, noPref, "non-blink mode, select 8 pixel font"},
+		{"four", 4, blink, px9, noPref, "blink mode, select 9 pixel font"},
+		{"five", 5, noBlink, px9, noPref, "non-blink mode, select 9 pixel font"},
+		{"stretch", 8, blink, noPref, stretch, "blink mode, stretch pixels"},
+		{"square", 16, blink, noPref, square, "blink mode, square pixels"},
+		{"sauce.txt (19)", 19, noBlink, px8, square, "non-blink mode, select 8 pixel font, square pixels"},
+		{"upper bits ignored (99)", 99, noBlink, px8, noPref, "non-blink mode, select 8 pixel font"},
 		{"max", 255, noBlink, invalid, invalid, "non-blink mode, invalid value, invalid value"},
 	}
 	for _, tt := range tests {

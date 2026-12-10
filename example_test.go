@@ -95,12 +95,12 @@ func Example() {
 	//                 "interpretation": "non-blink mode"
 	//             },
 	//             "letterSpacing": {
-	//                 "flag": "00",
-	//                 "interpretation": "no preference"
+	//                 "flag": "01",
+	//                 "interpretation": "select 8 pixel font"
 	//             },
 	//             "aspectRatio": {
-	//                 "flag": "11",
-	//                 "interpretation": "invalid value"
+	//                 "flag": "10",
+	//                 "interpretation": "square pixels"
 	//             }
 	//         },
 	//         "fontName": "IBM VGA"

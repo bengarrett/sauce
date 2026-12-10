@@ -191,7 +191,7 @@ func (d Data) Comnt(count Comments, sauceIndex int) Comnt {
 	const comntIDLen = 5
 	// search backwards from before the sauce index
 	searchLimit := max(0, sauceIndex-maximum)
-	for i := sauceIndex - 1; i >= searchLimit && i >= ComntLineSize && i >= comntIDLen; i-- {
+	for i := sauceIndex - 1; i >= searchLimit && i >= comntIDLen; i-- {
 		// do matching in reverse
 		if d[i-1] != id[4] {
 			continue // T

@@ -45,7 +45,7 @@ func TestFormat(t *testing.T) {
 		{"dmy 12", args{humanize.DMY12, nyd}, "1 Jan 2020 12:00 pm"},
 		{"ymd 12", args{humanize.YMD12, nyd}, "2020 Jan 1 12:00 pm"},
 		{"mdy 12", args{humanize.MDY12, nyd}, "Jan 1 2020 12:00 pm"},
-		{"dym 24", args{humanize.DMY24, nyd}, "1 Jan 2020 12:00"},
+		{"dmy 24", args{humanize.DMY24, nyd}, "1 Jan 2020 12:00"},
 		{"ymd 24", args{humanize.YMD24, midnight}, "2020 Jan 2 00:00"},
 		{"mdy 24", args{humanize.MDY24, midnight}, "Jan 2 2020 00:00"},
 	}

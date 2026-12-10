@@ -3,7 +3,6 @@ package layout
 import (
 	"errors"
 	"fmt"
-	"log"
 	"strconv"
 	"time"
 )
@@ -12,10 +11,7 @@ import (
 // Example: 4 May 2013 would be stored as "20130504".
 // See http://www.acid.org/info/sauce/sauce.htm
 
-var (
-	ErrParseDate = errors.New("parse date to integer conversion")
-	ErrSauceDate = errors.New("sauce date error")
-)
+var ErrParseDate = errors.New("parse date to integer conversion")
 
 // Dates is the date the file was created, in multiple time formats.
 type Dates struct {
@@ -27,7 +23,6 @@ type Dates struct {
 func (d *Layout) Dates() Dates {
 	tt, err := d.date()
 	if err != nil {
-		log.Printf("%s: %s\n", ErrSauceDate, err)
 		return Dates{}
 	}
 	epoch := tt.Unix()
@@ -39,22 +34,22 @@ func (d *Layout) Dates() Dates {
 }
 
 func (d *Layout) date() (time.Time, error) {
-	const format = "%s failed: %v: %w"
+	const format = "%s failed: %q: %w"
 	dd := d.Date
 	year, err := strconv.Atoi(string(dd[0:4]))
 	if err != nil {
 		return time.Time{},
-			fmt.Errorf(format, "year", year, ErrParseDate)
+			fmt.Errorf(format, "year", string(dd[0:4]), ErrParseDate)
 	}
 	month, err := strconv.Atoi(string(dd[4:6]))
 	if err != nil {
 		return time.Time{},
-			fmt.Errorf(format, "month", month, ErrParseDate)
+			fmt.Errorf(format, "month", string(dd[4:6]), ErrParseDate)
 	}
 	day, err := strconv.Atoi(string(dd[6:8]))
 	if err != nil {
 		return time.Time{},
-			fmt.Errorf(format, "day", day, ErrParseDate)
+			fmt.Errorf(format, "day", string(dd[6:8]), ErrParseDate)
 	}
 	return time.Date(year, time.Month(month), day, 0, 0, 0, 0, time.UTC), nil
 }

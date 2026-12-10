@@ -113,7 +113,7 @@ type Record struct {
 	FileSize layout.Sizes   `json:"filesize" xml:"filesize"`     // size of file in bytes without SAUCE
 	Data     layout.Datas   `json:"dataType" xml:"data_type"`    // data type of file
 	File     layout.Files   `json:"fileType" xml:"file_type"`    // file type of file
-	Info     layout.Infos   `json:"typeInfo" xml:"type_info"`    // file type dependant information
+	Info     layout.Infos   `json:"typeInfo" xml:"type_info"`    // file type dependent information
 	Desc     string         `json:"-"        xml:"-"`            // description of the file
 	Comnt    layout.Comment `json:"comments" xml:"comments"`     // comment block or notes
 }
@@ -215,12 +215,11 @@ func recordSeek(r io.ReadSeeker) ([]byte, error) {
 		return b, nil
 	}
 
-	offset := min(size, maxChunk)
-	if _, err := r.Seek(-offset, io.SeekEnd); err != nil {
+	if _, err := r.Seek(-maxChunk, io.SeekEnd); err != nil {
 		return nil, fmt.Errorf(format, err)
 	}
 
-	b := make([]byte, offset)
+	b := make([]byte, maxChunk)
 	if _, err := io.ReadFull(r, b); err != nil {
 		return nil, fmt.Errorf(format, err)
 	}
@@ -228,7 +227,9 @@ func recordSeek(r io.ReadSeeker) ([]byte, error) {
 	return b, nil
 }
 
-// NewRecord is deprecated, use [Read].
+// NewRecord reads and returns the SAUCE record in r.
+//
+// Deprecated: Use [Read] instead.
 func NewRecord(r io.Reader) (*Record, error) {
 	return Read(r)
 }

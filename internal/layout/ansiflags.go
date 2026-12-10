@@ -62,16 +62,12 @@ type ANSIFlagB struct {
 }
 
 func (f Flags) Parse() ANSIFlags {
-	const binary5Bits, minLen = "%05b", 5
-	bin := fmt.Sprintf(binary5Bits, f)
-	r := []rune(bin)
-	if len(r) < minLen {
-		return ANSIFlags{
-			Decimal: f,
-			Binary:  bin,
-		}
-	}
-	b, ls, ar := string(r[0]), string(r[1:3]), string(r[3:5])
+	const (
+		binary5Bits = "%05b"
+		mask5Bits   = 0b11111
+	)
+	bin := fmt.Sprintf(binary5Bits, f&mask5Bits)
+	ar, ls, b := bin[0:2], bin[2:4], bin[4:5]
 	return ANSIFlags{
 		Decimal: f,
 		Binary:  bin,

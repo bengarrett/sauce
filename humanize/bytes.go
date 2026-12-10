@@ -5,7 +5,7 @@
 // [labstack/gommon]: https://github.com/labstack/gommon
 // [The MIT License]: https://github.com/labstack/gommon/blob/master/LICENSE
 
-// Package humanize is parses some limited time and byte sizes data to human readable formats.
+// Package humanize formats time and byte sizes into human-readable strings.
 package humanize
 
 import (
