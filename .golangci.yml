@@ -18,10 +18,6 @@ linters:
       - common-false-positives
       - legacy
       - std-error-handling
-    paths:
-      - third_party$
-      - builtin$
-      - examples$
     rules:
       - linters:
           - goconst
@@ -29,13 +25,7 @@ linters:
         path: _test\.go$
       - linters:
           - lll
-        path: internal/layout/ansiflags\.go
-      - linters:
-          - lll
-        path: internal/layout/comnt\.go
-      - linters:
-          - lll
-        path: internal/layout/datatype\.go
+        path: internal/layout/(ansiflags|comnt|datatype)\.go$
   settings:
     cyclop:
       max-complexity: 15
@@ -50,12 +40,6 @@ linters:
 formatters:
   enable:
     - gci
-    - gofmt
     - gofumpt
-    - goimports
   exclusions:
     generated: lax
-    paths:
-      - third_party$
-      - builtin$
-      - examples$

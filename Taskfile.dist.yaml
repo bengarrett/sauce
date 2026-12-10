@@ -14,52 +14,44 @@ tasks:
       - task --list-all
     silent: true
   doc:
-    desc: 'Generate and browse the application module documentation.'
+    desc: 'Generate and browse the module documentation.'
     cmds:
       - pkgsite -http localhost:8090
     silent: true
   lint:
-    silent: false
-    desc: Runs the go formatter and lints the source code.
-    ignore_error: true
+    desc: 'Runs the go formatter and lints the source code.'
     cmds:
       - cmd: clear
         platforms: [linux, darwin, freebsd]
+        ignore_error: true
       - go fix ./...
       - gofumpt -w .
       - golangci-lint run -c .golangci.yml
-  nil:
-    desc: 'Run the static analysis techniques to catch Nil dereferences.'
-    cmds:
-      - go tool nilaway -test=false ./...
   pkg-patch:
     aliases:
       - 'patch'
-    silent: false
-    desc: Update and apply patches to the package dependencies.
+    desc: 'Update and apply patches to the package dependencies.'
     cmds:
-      - go get -u=patch -x
+      - go get -u=patch -x ./...
       - go mod verify
       - go mod tidy
   pkg-update:
     aliases:
       - 'update'
-    silent: false
-    desc: Update the package dependencies.
+    desc: 'Update the package dependencies.'
     cmds:
-      - go get -u -x
-      - go get go.uber.org/nilaway/cmd/nilaway@latest
+      - go get -u -x ./...
       - go mod verify
       - go mod tidy
   test:
     desc: 'Run the test suite.'
     cmds:
       - go test -count 1 ./...
+  testb:
+    desc: 'Run the benchmarks.'
+    cmds:
+      - go test -bench=. -benchmem -run=^$ ./...
   testr:
     desc: 'Run the test suite with the slower race detection.'
     cmds:
       - go test -count 1 -race ./...
-  benchmark:
-    desc: 'Run the benchmarks.'
-    cmds:
-      - go test -bench=. -benchmem -run=^$
