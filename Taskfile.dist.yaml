@@ -55,3 +55,7 @@ tasks:
     desc: 'Run the test suite with the slower race detection.'
     cmds:
       - go test -count 1 -race ./...
+  testc:
+    desc: 'Run the test suite with coverage.'
+    cmds:
+      - go test -count 1 -cover ./...

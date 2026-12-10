@@ -16,7 +16,8 @@ func Example() {
 	// open a file
 	file, err := static.Open("static/sauce.txt")
 	if err != nil {
-		log.Fatal(err)
+		log.Println(err)
+		return
 	}
 	defer file.Close()
 
@@ -49,7 +50,7 @@ func Example() {
 	// Author,	Sauce author.
 	// Group,	Sauce group.
 	// Date,	Sat Nov 26 00:00:00 2016.
-	//{
+	// {
 	//     "id": "SAUCE",
 	//     "version": "00",
 	//     "title": "Sauce title",

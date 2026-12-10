@@ -95,7 +95,7 @@ func Trim(b []byte) []byte {
 	}
 
 	// trim the eof marker
-	if b[pos-1] == EOF {
+	if pos > 0 && b[pos-1] == EOF {
 		return b[:pos-1]
 	}
 

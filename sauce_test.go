@@ -2,13 +2,15 @@
 package sauce_test
 
 import (
+	"bytes"
 	"encoding/json"
 	"encoding/xml"
-	"fmt"
-	"os"
+	"errors"
+	"io"
 	"reflect"
 	"strings"
 	"testing"
+	"testing/iotest"
 
 	"github.com/bengarrett/sauce"
 	"github.com/bengarrett/sauce/internal/layout"
@@ -24,7 +26,7 @@ func TestTrim(t *testing.T) {
 		t.Errorf("Trim() = %q, want %q", got, none)
 	}
 
-	fake := none
+	fake := bytes.Clone(none)
 	fake = append(fake, layout.SauceSeek...)
 	fake = append(fake, []byte(strings.Repeat("?", 128))...)
 	if got := sauce.Trim(fake); !reflect.DeepEqual(got, none) {
@@ -33,12 +35,17 @@ func TestTrim(t *testing.T) {
 
 	raw, err := static.ReadFile(example)
 	if err != nil {
-		t.Errorf("Trim() %v error: %v", example, err)
+		t.Fatalf("Trim() %v error: %v", example, err)
 	}
 	const wantL = 1120
 	if got := sauce.Trim(raw); len(got) != wantL {
 		t.Errorf("Trim() length = %d, want %d", len(got), wantL)
 		t.Errorf("Trim() = %q", got)
+	}
+
+	onlySauce := raw[sauce.Index(raw):]
+	if got := sauce.Trim(onlySauce); len(got) != 0 {
+		t.Errorf("Trim(onlySauce) length = %d, want 0", len(got))
 	}
 }
 
@@ -47,7 +54,7 @@ func TestDecode(t *testing.T) {
 
 	raw, err := static.ReadFile(example)
 	if err != nil {
-		t.Errorf("Decode() %v error: %v", example, err)
+		t.Fatalf("Decode() %v error: %v", example, err)
 	}
 	got := sauce.Decode(raw)
 	const wantT = "Sauce title"
@@ -66,8 +73,7 @@ func TestJSON(t *testing.T) {
 	const id, ver = "SAUCE", "00"
 	raw, err := static.ReadFile(example)
 	if err != nil {
-		t.Errorf("JSON() %v error: %v", example, err)
-		return
+		t.Fatalf("JSON() %v error: %v", example, err)
 	}
 	rec := sauce.Decode(raw)
 	// test json
@@ -118,21 +124,19 @@ func TestXML(t *testing.T) {
 	const id, ver = "SAUCE", "00"
 	raw, err := static.ReadFile(example)
 	if err != nil {
-		t.Errorf("JSON() %v error: %v", example, err)
-		return
+		t.Fatalf("XML() %v error: %v", example, err)
 	}
 	rec := sauce.Decode(raw)
 	gotData, err := rec.XMLIndent("  ")
 	if err != nil {
-		t.Errorf("XML() %v error: %v", example, err)
-		return
+		t.Fatalf("XML() %v error: %v", example, err)
 	}
 	var res sauce.Record
 	if err := xml.Unmarshal(gotData, &res); err != nil {
 		t.Errorf("Unmarshal error: %v", err)
 		s := strings.Split(string(gotData), "\n")
 		for i, row := range s {
-			fmt.Fprintf(os.Stderr, "%d. %s\n", i+1, row)
+			t.Logf("%d. %s", i+1, row)
 		}
 		return
 	}
@@ -142,4 +146,46 @@ func TestXML(t *testing.T) {
 	if res.Version != ver {
 		t.Errorf("Unmarshal Version got: %v, want %v", res.Version, ver)
 	}
+}
+
+func TestRead(t *testing.T) {
+	t.Parallel()
+
+	raw, err := static.ReadFile(example)
+	if err != nil {
+		t.Fatalf("Read() %v error: %v", example, err)
+	}
+
+	t.Run("large ReadSeeker", func(t *testing.T) {
+		t.Parallel()
+		const payloadSize = 100 * 1024
+		large := append(bytes.Repeat([]byte("A"), payloadSize), raw[sauce.Index(raw):]...)
+		got, err := sauce.Read(bytes.NewReader(large))
+		if err != nil {
+			t.Fatalf("Read(large) error: %v", err)
+		}
+		if !got.Valid() || got.Title != "Sauce title" {
+			t.Errorf("Read(large) = %+v, want valid record with title %q", got, "Sauce title")
+		}
+	})
+
+	t.Run("plain io.Reader", func(t *testing.T) {
+		t.Parallel()
+		r := struct{ io.Reader }{bytes.NewReader(raw)}
+		got, err := sauce.Read(r)
+		if err != nil {
+			t.Fatalf("Read(plain) error: %v", err)
+		}
+		if !got.Valid() || got.Title != "Sauce title" {
+			t.Errorf("Read(plain) = %+v, want valid record with title %q", got, "Sauce title")
+		}
+	})
+
+	t.Run("reader error", func(t *testing.T) {
+		t.Parallel()
+		_, err := sauce.Read(iotest.ErrReader(io.ErrUnexpectedEOF))
+		if !errors.Is(err, io.ErrUnexpectedEOF) {
+			t.Errorf("Read(ErrReader) error = %v, want %v", err, io.ErrUnexpectedEOF)
+		}
+	})
 }

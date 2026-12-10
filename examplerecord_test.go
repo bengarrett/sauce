@@ -11,7 +11,8 @@ import (
 func ExampleContains() {
 	b, err := static.ReadFile("static/sauce.txt")
 	if err != nil {
-		fmt.Print(err)
+		log.Println(err)
+		return
 	}
 	fmt.Print(sauce.Contains(b))
 	// Output: true
@@ -26,7 +27,8 @@ func ExampleContains_none() {
 func ExampleIndex() {
 	b, err := static.ReadFile("static/sauce.txt")
 	if err != nil {
-		fmt.Print(err)
+		log.Println(err)
+		return
 	}
 	i := sauce.Index(b)
 	fmt.Printf("SAUCE metadata position index: %v", i)
@@ -36,7 +38,8 @@ func ExampleIndex() {
 func ExampleTrim() {
 	b, err := static.ReadFile("static/sauce.txt")
 	if err != nil {
-		fmt.Print(err)
+		log.Println(err)
+		return
 	}
 
 	t := sauce.Trim(b)
@@ -50,7 +53,8 @@ func ExampleTrim() {
 func ExampleTrim_comnt() {
 	b, err := static.ReadFile("static/sauce.txt")
 	if err != nil {
-		fmt.Print(err)
+		log.Println(err)
+		return
 	}
 
 	// normalize line endings
@@ -78,7 +82,8 @@ func ExampleTrim_comnt() {
 func ExampleTrim_nocomnt() {
 	b, err := static.ReadFile("static/sauce-nocomnt.txt")
 	if err != nil {
-		fmt.Print(err)
+		log.Println(err)
+		return
 	}
 
 	// normalize line endings
@@ -106,7 +111,8 @@ func ExampleTrim_nocomnt() {
 func ExampleDecode() {
 	b, err := static.ReadFile("static/sauce.txt")
 	if err != nil {
-		fmt.Print(err)
+		log.Println(err)
+		return
 	}
 
 	sr := sauce.Decode(b)
@@ -126,7 +132,7 @@ func ExampleRead() {
 	// open file
 	file, err := static.Open("static/sauce.txt")
 	if err != nil {
-		log.Print(err)
+		log.Println(err)
 		return
 	}
 	defer file.Close()
@@ -134,14 +140,14 @@ func ExampleRead() {
 	// create a new sauce record
 	sr, err := sauce.Read(file)
 	if err != nil {
-		log.Print(err)
+		log.Println(err)
 		return
 	}
 
 	// encode and print the sauce record as JSON
 	js, err := sr.JSON()
 	if err != nil {
-		log.Print(err)
+		log.Println(err)
 		return
 	}
 	fmt.Print(string(js))
@@ -154,14 +160,14 @@ func ExampleRead_none() {
 	// create a new sauce record
 	sr, err := sauce.Read(bytes.NewReader(b))
 	if err != nil {
-		fmt.Printf("error: %v", err)
+		log.Println(err)
 		return
 	}
 
 	// encode and print the sauce record as JSON
 	js, err := sr.JSON()
 	if err != nil {
-		log.Print(err)
+		log.Println(err)
 		return
 	}
 	fmt.Print(string(js))
@@ -171,13 +177,15 @@ func ExampleRead_none() {
 func ExampleRecord_JSON() {
 	b, err := static.ReadFile("static/sauce.txt")
 	if err != nil {
-		fmt.Print(err)
+		log.Println(err)
+		return
 	}
 
 	sr := sauce.Decode(b)
 	js, err := sr.JSON()
 	if err != nil {
-		fmt.Print(err)
+		log.Println(err)
+		return
 	}
 	fmt.Print(string(js))
 	// Output: {"id":"SAUCE","version":"00","title":"Sauce title","author":"Sauce author","group":"Sauce group","date":{"value":"20161126","iso":"2016-11-26T00:00:00Z","epoch":1480118400},"filesize":{"bytes":3741,"decimal":"3.7 kB","binary":"3.7 KiB"},"dataType":{"type":1,"name":"text or character stream"},"fileType":{"type":0,"name":"ASCII text"},"typeInfo":{"1":{"value":977,"info":"character width"},"2":{"value":9,"info":"number of lines"},"3":{"value":0,"info":""},"flags":{"decimal":19,"binary":"10011","nonBlinkMode":{"flag":"1","interpretation":"non-blink mode"},"letterSpacing":{"flag":"00","interpretation":"no preference"},"aspectRatio":{"flag":"11","interpretation":"invalid value"}},"fontName":"IBM VGA"},"comments":{"id":"COMNT","count":1,"lines":["Any comments go here.                                           "]}}
@@ -186,7 +194,8 @@ func ExampleRecord_JSON() {
 func ExampleRecord_JSONIndent() {
 	b, err := static.ReadFile("static/sauce.txt")
 	if err != nil {
-		fmt.Print(err)
+		log.Println(err)
+		return
 	}
 
 	sr := sauce.Decode(b)
@@ -194,7 +203,8 @@ func ExampleRecord_JSONIndent() {
 	const indent = "  "
 	js, err := sr.JSONIndent(indent)
 	if err != nil {
-		fmt.Print(err)
+		log.Println(err)
+		return
 	}
 	fmt.Print(string(js))
 	// Output: {
@@ -265,7 +275,8 @@ func ExampleRecord_JSONIndent() {
 func ExampleRecord_Valid() {
 	b, err := static.ReadFile("static/sauce.txt")
 	if err != nil {
-		fmt.Print(err)
+		log.Println(err)
+		return
 	}
 
 	sr := sauce.Decode(b)
@@ -284,12 +295,14 @@ func ExampleRecord_Valid_invalid() {
 func ExampleRecord_XML() {
 	b, err := static.ReadFile("static/sauce.txt")
 	if err != nil {
-		fmt.Print(err)
+		log.Println(err)
+		return
 	}
 	sr := sauce.Decode(b)
 	xm, err := sr.XML()
 	if err != nil {
-		fmt.Print(err)
+		log.Println(err)
+		return
 	}
 	fmt.Print(string(xm))
 	// Output: <Record id="SAUCE" version="00"><title>Sauce title</title><author>Sauce author</author><group>Sauce group</group><date epoch="1480118400"><value>20161126</value><date>2016-11-26T00:00:00Z</date></date><filesize decimal="3.7 kB" binary="3.7 KiB"><bytes>3741</bytes></filesize><data_type><type>1</type><name>text or character stream</name></data_type><file_type><type>0</type><name>ASCII text</name></file_type><type_info><type1 type="character width"><value>977</value></type1><type2 type="number of lines"><value>9</value></type2><type3 type=""><value>0</value></type3><flags decimal="19" binary="10011"><non_blink_mode interpretation="non-blink mode"><flag>1</flag></non_blink_mode><letter_spacing interpretation="no preference"><flag>00</flag></letter_spacing><aspect_ratio interpretation="invalid value"><flag>11</flag></aspect_ratio></flags><fontname>IBM VGA</fontname></type_info><comments id="COMNT" count="1"><line>Any comments go here.                                           </line></comments></Record>
@@ -298,13 +311,15 @@ func ExampleRecord_XML() {
 func ExampleRecord_XMLIndent() {
 	b, err := static.ReadFile("static/sauce.txt")
 	if err != nil {
-		fmt.Print(err)
+		log.Println(err)
+		return
 	}
 	sr := sauce.Decode(b)
 	const indent = "  "
 	xm, err := sr.XMLIndent(indent)
 	if err != nil {
-		fmt.Print(err)
+		log.Println(err)
+		return
 	}
 	fmt.Print(string(xm))
 	// Output: <Record id="SAUCE" version="00">
